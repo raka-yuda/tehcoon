@@ -1,0 +1,26 @@
+{
+  "name": "es-teh-tycoon",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run game.test.ts --reporter=verbose",
+    "report": "tsx src/report.ts",
+    "browser": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource/pixelify-sans": "^5.3.1",
+    "@fontsource/vt323": "^5.3.1",
+    "phaser": "3.90.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.58.2",
+    "@types/node": "22",
+    "prettier": "3",
+    "tsx": "4",
+    "typescript": "5.9.3",
+    "vite": "7",
+    "vitest": "4"
+  }
+}
