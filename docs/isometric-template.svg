@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 640" width="1040" height="640" role="img" aria-labelledby="title">
+<title id="title">Es Teh Tycoon kiosk construction and scale reference</title>
+<defs>
+  <pattern id="tiles" x="305" y="486" width="64" height="32" patternUnits="userSpaceOnUse">
+    <path d="M0 0L64 32M0 32L64 0" stroke="#417168" stroke-width="1"/>
+  </pattern>
+</defs>
+<rect width="1040" height="640" fill="#0a2727"/>
+<rect width="632" height="640" fill="url(#tiles)"/>
+<g stroke-linejoin="round" stroke-linecap="round" stroke-width="3">
+  <path d="M81 374L209 310L561 486L433 550Z" fill="#061c1e" stroke="#66918c" stroke-dasharray="5 7"/>
+  <path d="M81 170L433 346V550L81 374Z" fill="#115858" fill-opacity=".85" stroke="#fef6df"/>
+  <path d="M433 346L561 282V486L433 550Z" fill="#093b42" stroke="#fef6df"/>
+  <path d="M81 302L433 478M81 374L433 550M81 170L433 346" stroke="#ffb330"/>
+  <path d="M433 478L561 414M433 550L561 486M433 346L561 282" stroke="#53ffff"/>
+  <path d="M49 170L433 362L593 282L209 90Z" fill="#052327" stroke="#c77349"/>
+  <path d="M49 170L209 82L433 194V362Z" fill="#9e4929" stroke="#ffb330"/>
+  <path d="M433 194L593 282L433 362Z" fill="#753927" stroke="#53ffff"/>
+  <path d="M433 194V362M209 82L433 194" stroke="#fff2ce"/>
+  <path d="M65 402L417 578" stroke="#ffb330"/>
+  <path d="M449 578L577 514" stroke="#53ffff"/>
+  <g fill="#fff2ce"><circle cx="81" cy="374" r="6"/><circle cx="433" cy="550" r="6"/><circle cx="561" cy="486" r="6"/></g>
+</g>
+<g font-family="monospace" font-weight="bold" font-size="18" fill="#fff2ce">
+  <text x="32" y="39" letter-spacing="2">ES TEH TYCOON   /   KIOS ES TEH</text>
+  <text x="232" y="505" text-anchor="middle" transform="rotate(26.565 232 505)" fill="#ffd584">176 ACROSS · 88 DOWN</text>
+  <text x="526" y="560" text-anchor="middle" transform="rotate(-26.565 526 560)" fill="#53ffff">64 · 32 UP</text>
+  <text x="249" y="366" text-anchor="middle" transform="rotate(26.565 249 366)">COUNTER   +36</text>
+  <text x="674" y="65" fill="#82dac3">ART GUIDE   /   01</text>
+</g>
+<g font-family="system-ui,sans-serif" font-size="19" fill="#e6f3e8">
+  <text x="672" y="124" font-weight="bold" font-size="36">2:1 pixel grid</text>
+  <text x="674" y="162">One camera for every venue</text>
+  <path d="M675 222l48 24" stroke="#ffb330" stroke-width="5"/>
+  <path d="M675 304l48 -24" stroke="#53ffff" stroke-width="5"/>
+  <path d="M699 338v40" stroke="#fff2ce" stroke-width="5"/>
+  <text x="748" y="239">Front · 2 right, 1 down</text>
+  <text x="748" y="299">Side · 2 right, 1 up</text>
+  <text x="748" y="365">Posts · straight up</text>
+  <path d="M674 414H1000" stroke="#417168"/>
+  <text x="674" y="460">Street</text><text x="1000" y="460" text-anchor="end">800 × 640 px</text>
+  <text x="674" y="498">Adult</text><text x="1000" y="498" text-anchor="end">62 px</text>
+  <text x="674" y="536">Eaves</text><text x="1000" y="536" text-anchor="end">102 px</text>
+  <text x="674" y="574">Ridge</text><text x="1000" y="574" text-anchor="end">146 px</text>
+</g>
+</svg>
