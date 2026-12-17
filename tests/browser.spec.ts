@@ -732,3 +732,57 @@ test("rain animates on rental previews independently of pedestrians, and freezes
   await page.waitForTimeout(200);
   expect((await pixels()) === paused).toBe(true);
 });
+
+test("Kabar Kota reports local events independently of the stall and keeps financial details in Sewa", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.click("#rent");
+  await page.click("#rent-kampung");
+  const before = await snapshot(page);
+  await expect(page.locator(".locations")).not.toContainText(
+    /orang|Mudah|Sulit|Ahli|Sedang/,
+  );
+  await expect(page.locator(".signals .blocks")).toHaveCount(4);
+  await page.click("#paper");
+  await expect(page.locator(".week button")).toHaveCount(7);
+  await page.click("#edition-1");
+  await expect(page.locator(".lead")).toContainText("Hajatan warga");
+  const issue = await page.locator(".articles").innerText();
+  await expect(page.locator(".story")).toHaveCount(3);
+  await expect(page.locator(".gazette")).not.toContainText(
+    /Rp|Sewa|Siapkan|Puncak|Panah|[0-9]{2}\.[0-9]{2}/,
+  );
+  await page.click("#close");
+  await page.click("#rent-court");
+  await page.click("#paper");
+  await page.click("#edition-1");
+  expect(await page.locator(".articles").innerText()).toBe(issue);
+  await page.click("#close");
+  await page.click("#rent-kampung");
+  expect(await snapshot(page)).toEqual(before);
+  await page.click("#open");
+  await page.click("#finish");
+  await page.click("#detail");
+  await expect(page.locator(".breakdown")).toContainText("Pilih lapak lain");
+  await expect(page.locator("#next")).toBeInViewport({ ratio: 1 });
+  await page.click("#next");
+  await page.click("#rent");
+  await expect(page.locator("#rent-kampung")).toContainText("Rp15.000");
+  await expect(page.locator(".weather")).toContainText("Hajatan warga");
+  const cash = (await snapshot(page)).cash;
+  await page.click("#open");
+  await page.click("#pause");
+  const opened = await snapshot(page);
+  expect(opened.cash).toBe(
+    cash +
+      opened.events
+        .filter((e: { type: string }) => e.type === "purchase")
+        .reduce((s: number, e: { amount: number }) => s + e.amount, 0),
+  );
+  await page.reload();
+  await page.click("#resume");
+  expect((await snapshot(page)).visitors).toEqual(opened.visitors);
+  await page.click("#finish");
+  expect((await snapshot(page)).reports[1].rent).toBe(15000);
+});

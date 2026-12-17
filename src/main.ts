@@ -7,6 +7,8 @@ import {
 } from "./language";
 import {
   forecast,
+  localStory,
+  weatherAt,
   conditions,
   ratings,
   crowdLabels,
@@ -200,6 +202,7 @@ function locationPanel() {
  <div class="weather well">
  <div><b>${t(weekdays[g.day % 7])} · ${g.day + 1}</b><span>${day.ice === 0 ? item("sun") : icon(day.ice === 1 ? "Flame" : "CloudRain")}${t(day.weather)}</span></div>
  <div><b>${headline}</b><small>${caption}</small><small>${tip}</small></div>
+ ${button("paper", t("Baca Kabar Kota"), `<i aria-hidden="true"></i>${t("Kabar Kota")}`, "edition")}
  </div>
  <div class="venue well">
  <div class="window">${preview ? `<b class="preview">${t("Pratinjau")}</b>` : ""}</div>
@@ -219,6 +222,44 @@ function locationPanel() {
  </aside>`;
 }
 
+// Each edition uses the same dated forecasts as Sewa. Browsing another
+// day never changes the current day, location or random sequence.
+function paper(date: number) {
+  const week = g.day - (g.day % 7);
+  // Rotate the lead across districts independently of the player's stall.
+  const first = date % venueIds.length;
+  const districts = [...venueIds.slice(first), ...venueIds.slice(0, first)];
+  const articles = districts.flatMap((id) => {
+    const story = localStory(id, date, g.seed);
+    return story ? [{ id, ...story }] : [];
+  });
+  const sunday = date % 7 >= 5 ? " · " + t("Akhir pekan") : "";
+  const weather = forecast("court", date, g.seed)
+    .changes.map((c) => t(c.sky.weather).toLowerCase())
+    .join(", " + t("lalu") + " ");
+  modal(`<article class="gazette">
+ <div class="mast">${t("KABAR KOTA")}</div>
+ <div class="issue"><b>${dateLabel(date)}${sunday}</b><span>${t("Edisi pekan")} ${Math.floor(date / 7) + 1}</span></div>
+ <div class="week">${weekdays
+   .map((day, i) => {
+     const d = week + i,
+       sky = weatherAt(d, 0, g.seed);
+     return `<button id="edition-${d}" aria-pressed="${date === d}" ${d === g.day ? 'aria-current="date"' : ""}>${t(day).slice(0, 3)} ${d + 1}<small>${t(sky.weather)}</small></button>`;
+   })
+   .join("")}</div>
+ <div class="articles">${articles
+   .map(
+     (article, i) => `<section class="story ${i ? "" : "lead"}">
+   <img alt="" src="${previews[article.id]}">
+   <div><strong>${venues[article.id].name}</strong>
+   <h2>${t(article.headline)}</h2>
+   <p>${t(article.text)}</p>
+   </div></section>`,
+   )
+   .join("")}</div>
+ <div class="footnote"><b>${t("Prakiraan cuaca")}</b> <span>${language === "en" ? weather[0].toUpperCase() + weather.slice(1) + " this afternoon" : "Sore ini " + weather}.</span></div>
+ </article>`);
+}
 function businessSummary() {
   const q = quote(g);
   return `<div class="totals">${row(t("Dibayar saat buka"), money(q.spend))}${row(t("Sisa uang"), money(g.cash - q.spend))}</div>`;
@@ -544,6 +585,19 @@ document.addEventListener("click", (event) => {
   if (!id) return;
   if (!muted) unlock();
   const [action, k] = id.split("-");
+  if (action === "paper" || action === "edition") {
+    if (action === "paper" && live() && !view.paused)
+      dialog.addEventListener(
+        "close",
+        () => {
+          view.paused = false;
+          render();
+        },
+        { once: true },
+      );
+    paper(action === "paper" ? g.day : Number(k));
+    return;
+  }
   if (action in tabs || action === "reset") view.preview = undefined;
   switch (action) {
     case "rent":

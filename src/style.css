@@ -1082,6 +1082,165 @@ button.edition {
     width: 5px;
   }
 }
+/* Kabar Kota */
+dialog:has(.gazette) {
+  width: min(850px, 96vw);
+  max-height: 94vh;
+  padding: 15px 21px;
+  background:
+    repeating-linear-gradient(0deg, #a2712d0a 0 1px, transparent 1px 4px),
+    linear-gradient(105deg, #ebcd91, #fff2ca 38%, #f5deaa 80%, #ead09a);
+  border: 4px solid #684628;
+  color: #3b291e;
+  box-shadow:
+    inset 0 0 0 2px #fff8ca,
+    0 5px 0 #3b251a;
+}
+dialog:has(.gazette) .close {
+  background: #ac412c;
+  box-shadow:
+    inset 2px 2px #df8551,
+    inset -2px -2px #6a2e21;
+}
+.mast {
+  font:
+    bold 42px/0.99 "Pixelify Sans",
+    monospace;
+  letter-spacing: 1px;
+  color: #40261b;
+  text-shadow: 2px 2px #cf9960;
+}
+.issue,
+.footnote {
+  border-top: 4px double #593924;
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  margin-top: 6px;
+  font-size: 20px;
+}
+.gazette .week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  padding: 3px 0 9px;
+}
+dialog .week button {
+  margin: 0;
+  display: block;
+  color: #45301e;
+  background: #dec290;
+  box-shadow:
+    inset 1px 1px #fff7cf,
+    inset -2px -2px #b08b54;
+  font-size: 20px;
+  text-shadow: none;
+  padding: 4px 0;
+}
+.week button small {
+  color: #744329;
+  font-size: 17px;
+  display: block;
+}
+.week button[aria-current] {
+  outline: 2px solid #91361d;
+  outline-offset: -2px;
+}
+.week button:hover,
+.week button[aria-pressed="true"] {
+  color: #ffefc5;
+  background: #94351e;
+  box-shadow:
+    inset 2px 2px #6f251b,
+    inset -1px -1px #bd6948;
+}
+.week button:hover small,
+.week button[aria-pressed="true"] small {
+  color: #ffe59c;
+}
+.articles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 18px;
+}
+.story:not(.lead) {
+  display: block;
+}
+.story:not(.lead) img {
+  float: left;
+  margin: 0 12px 4px 0;
+}
+.story {
+  border-top: 1px solid #997445;
+  padding: 10px 0;
+  display: flex;
+  gap: 12px;
+}
+.story img {
+  align-self: start;
+  width: 82px;
+  aspect-ratio: 5/4;
+  object-fit: cover;
+  border: 2px solid #634632;
+  image-rendering: pixelated;
+  filter: sepia(0.65) saturate(0.85);
+}
+.story strong {
+  display: block;
+  font-size: 17px;
+  color: #853a25;
+}
+.story h2 {
+  font-size: 25px;
+  color: #392419;
+  text-shadow: none;
+}
+.story p {
+  font-size: 18px;
+  line-height: 1.03;
+  margin: 3px 0 5px;
+}
+.story.lead {
+  grid-column: 1/-1;
+  align-items: center;
+  gap: 18px;
+  border-top: 2px solid #473322;
+}
+.lead img {
+  width: 178px;
+  filter: sepia(0.35);
+}
+.lead h2 {
+  font-size: 34px;
+}
+.lead p {
+  font-size: 21px;
+}
+.lead strong {
+  font-size: 19px;
+}
+.footnote {
+  font-size: 17px;
+  line-height: 1.05;
+  margin: 0;
+}
+@media (max-width: 750px) {
+  .articles {
+    grid-template-columns: 1fr;
+  }
+  .lead img {
+    width: 28%;
+  }
+  .mast {
+    font-size: 30px;
+  }
+  .gazette .week {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .issue {
+    font-size: 17px;
+  }
+}
 .breakdown,
 .reactions {
   display: grid;
