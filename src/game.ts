@@ -662,12 +662,18 @@ function close(g: Game) {
   const { sold, timeout, full, tea, ice, cups, price } = counts;
   const satisfaction = sold ? scores / sold : null;
   const initialPopularity = g.popularity;
-  const delta = clamp(
-    (satisfaction === null ? 0 : Math.round((satisfaction - 75) / 5)) -
-      Math.floor((timeout + full + tea + ice + cups) / 4),
-    -6,
-    5,
+  // A few reviews carry less weight. Judge setbacks against the share
+  // of customers served or let down, so a bigger crowd can still be a good day.
+  const quality = clamp(((satisfaction ?? 75) - 75) / 5, -3, 5);
+  const reviewImpact = Math.round(quality * Math.min(1, sold / 8));
+  const stockouts = tea + ice + cups;
+  const waitLosses = timeout + full;
+  const attempted = sold + stockouts + waitLosses;
+  const serviceImpact = Math.min(
+    2,
+    Math.floor((3 * (waitLosses + stockouts / 2)) / (attempted + 6)),
   );
+  const delta = clamp(reviewImpact - serviceImpact, -2, 5);
   g.popularity = clamp(g.popularity + delta, 0, 100);
   const change = g.popularity - initialPopularity;
   const leftTea = servings(g),

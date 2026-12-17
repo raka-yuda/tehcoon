@@ -53,6 +53,8 @@ const english: Record<string, string> = {
   gelas: "cups",
   langganan: "regulars",
   Popularitas: "Popularity",
+  "Pelanggan yang puas menaikkan popularitas. Antrean dan stok habis berpengaruh sesuai porsi pelanggan yang batal. Popularitas turun paling banyak 2 poin per hari.":
+    "Happy customers build popularity. Queues and stockouts count based on the share of customers who leave. Popularity can fall by up to 2 points per day.",
   Kepuasan: "Satisfaction",
   lalu: "then",
   "Edisi pekan": "Week",

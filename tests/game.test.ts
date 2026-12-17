@@ -659,3 +659,42 @@ test("old plans get city forecasts and paid shifts finish on their original term
     vi.unstubAllGlobals();
   }
 });
+
+test("great service builds popularity even on a busy shift with stockouts", () => {
+  const g = forced(0);
+  g.visitors = Array.from({ length: 46 }, (_, id) => ({
+    id,
+    at: id * 5,
+    player: true,
+    rush: false,
+    budget: 6000,
+    roll: 0,
+  }));
+  finish(g);
+  const report = g.reports[0];
+  expect(report.sold).toBe(20);
+  expect(report.counts.ice + report.counts.cups).toBe(26);
+  expect(report.satisfaction).toBe(100);
+  expect(report.change).toBe(5);
+});
+
+test("one bad shift costs at most two popularity points and quiet days have no penalty", () => {
+  const g = fresh();
+  Object.assign(g.plan, { tea: 1, sugar: 5, ice: 3 });
+  act(g, "open");
+  g.visitors = Array.from({ length: 35 }, (_, id) => ({
+    id,
+    at: id * 5,
+    player: false,
+    rush: false,
+    budget: 6000,
+    roll: 0,
+  }));
+  finish(g);
+  expect(g.reports[0].satisfaction).toBeLessThan(50);
+  expect(g.reports[0].change).toBe(-2);
+
+  const quiet = forced(0);
+  finish(quiet);
+  expect(quiet.reports[0].change).toBe(0);
+});

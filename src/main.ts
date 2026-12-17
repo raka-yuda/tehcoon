@@ -220,12 +220,18 @@ function locationPanel() {
  <p class="local-info">${t("Sewa")} ${rentText(f.rent)} · ${history?.regulars?.length ? `<span class="regularKey" aria-hidden="true">★</span> ` : ""}${history?.regulars?.length ?? 0} ${language === "en" && history?.regulars?.length === 1 ? "regular" : t("langganan")}</p>
  ${forecastPanel(f)}
  <div class="meters">${[
-   [t("Popularitas"), history?.popularity ?? 40],
+   [
+     t("Popularitas"),
+     history?.popularity ?? 40,
+     t(
+       "Pelanggan yang puas menaikkan popularitas. Antrean dan stok habis berpengaruh sesuai porsi pelanggan yang batal. Popularitas turun paling banyak 2 poin per hari.",
+     ),
+   ],
    [t("Kepuasan"), score == null ? null : Math.round(score)],
  ]
    .map(
-     ([title, n]) =>
-       `<div>${title} <strong>${n == null ? "—" : n + "%"}</strong><progress max="100" value="${n ?? 0}"></progress></div>`,
+     ([title, n, hint]) =>
+       `<div${hint ? ` title="${hint}"` : ""}>${title} <strong>${n == null ? "—" : n + "%"}</strong><progress max="100" value="${n ?? 0}"></progress></div>`,
    )
    .join("")}</div>
  </div>
