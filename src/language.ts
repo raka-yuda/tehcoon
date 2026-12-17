@@ -216,6 +216,8 @@ const english: Record<string, string> = {
   Ringkas: "Summary",
   Rincian: "Details",
   Grafik: "Charts",
+  Keuangan: "Finance",
+  Pelanggan: "Customers",
   Neraca: "Balance",
   "Hari sebelumnya": "Previous day",
   "Hari sesudahnya": "Next day",

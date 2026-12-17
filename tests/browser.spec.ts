@@ -859,3 +859,33 @@ test("language follows the player across reloads and historical reports", async 
   await expect(page.locator(".breakdown")).toContainText("Pilih lapak lain");
   expect(await snapshot(page)).toEqual(before);
 });
+
+test("charts show seven completed days and let players inspect both series", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.click("#price");
+  for (let i = 0; i < 10; i++) await page.click("#more-price");
+  for (let i = 0; i < 8; i++) {
+    if (i === 1) {
+      await page.click("#price");
+      for (let press = 0; press < 10; press++) await page.click("#less-price");
+    }
+    await page.click("#open");
+    await page.click("#finish");
+    if (i < 7) await page.click("#next");
+  }
+  await page.click("#book-trend");
+  await expect(page.locator(".chartDays button")).toHaveCount(7);
+  await expect(page.locator("#plot-0")).toHaveCount(0);
+  await expect(page.locator("#plot-7")).toHaveAttribute("aria-pressed", "true");
+  await page.click("#date-6");
+  await page.click("#plot-0");
+  await expect(page.locator(".chartLegend")).toContainText("Rp-10.750");
+  await page.click("#metric-customers");
+  expect(await page.locator("#plot-0").getAttribute("aria-label")).toBe(
+    "Hari 1, Pejalan 30, Gelas 0",
+  );
+  await expect(page.locator("#plot-0")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#next")).toBeInViewport({ ratio: 1 });
+});

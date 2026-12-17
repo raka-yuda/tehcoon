@@ -71,6 +71,7 @@ let muted = false,
   reportDay = -1,
   reportPage = "daily",
   graphGroup = "finance",
+  graphDay = -1,
   speed = 1,
   elapsed = 0;
 const view: View = {
@@ -507,6 +508,7 @@ function resetReport() {
   reportDay = -1;
   reportPage = "daily";
   graphGroup = "finance";
+  graphDay = -1;
 }
 const visitors = (r: DailyReport) =>
   Object.values(r.counts).reduce((sum, n) => sum + n, 0);
@@ -599,22 +601,134 @@ function balanceSheet(r: DailyReport) {
     ${row(t("Total ekuitas"), money(r.equity))}
     <p>${t("Pembelian alat")} · ${money(r.investment)}</p>`;
 }
-function graph(day: number) {
+function graphData(day: number) {
   const from = Math.max(0, day - 6);
-  const key = graphGroup;
-  const metrics: Record<string, [string, (report: DailyReport) => number]> = {
-    finance: [t("Laba"), report => report.profit],
-    customers: [t("Pejalan"), visitors],
+  const reports = g.reports.slice(from, day + 1);
+  const finance = graphGroup === "finance";
+  const series = finance
+    ? [
+        {
+          label: t("Omzet"),
+          color: "#ffde77",
+          values: reports.map((r) => r.revenue),
+        },
+        {
+          label: t("Laba"),
+          color: "#8eecb9",
+          values: reports.map((r) => r.profit),
+        },
+      ]
+    : [
+        {
+          label: t("Pejalan"),
+          color: "#ffde77",
+          values: reports.map(visitors),
+        },
+        {
+          label: t("Gelas"),
+          color: "#8eecb9",
+          values: reports.map((r) => r.sold),
+        },
+      ];
+  const values = series.flatMap((line) => line.values);
+  const min = Math.min(0, ...values);
+  const max = Math.max(0, ...values);
+  const magnitude = Math.pow(
+    10,
+    Math.floor(Math.log10(Math.max(1, (max - min) / 4))),
+  );
+  const step =
+    [1, 2, 5, 10].map((n) => n * magnitude).find((n) => n >= (max - min) / 4) ??
+    1;
+  const low = Math.floor(min / step) * step;
+  const high = Math.max(step, Math.ceil(max / step) * step);
+  const ticks = Array.from(
+    { length: (high - low) / step + 1 },
+    (_, i) => high - i * step,
+  );
+  const index =
+    graphDay >= from && graphDay <= day ? graphDay - from : day - from;
+  return {
+    from,
+    series,
+    finance,
+    low,
+    high,
+    ticks,
+    index,
+    count: reports.length,
   };
-  const values = g.reports.slice(from, day + 1).map(metrics[key][1]);
-  const low = Math.min(0, ...values);
-  const span = Math.max(0, ...values) - low || 1;
-  return `<div class="graphKeys">${Object.entries(metrics).map(([id,[label]]) =>
-    button("metric-" + id, label, label, key === id ? "selected" : "")).join("")}</div>
-    <div class="historyPlot">${values.map((value, i) => `
-      <div class="line"><span>${t("Hari")} ${from + i + 1}</span>
-      <progress max="${span}" value="${value - low}" aria-hidden="true"></progress>
-      <strong>${key === "finance" ? money(value) : value}</strong></div>`).join("")}</div>`;
+}
+function graph(day: number) {
+  const { from, series, finance, ticks, index, count } = graphData(day);
+  const format = (n: number) => (finance ? money(n) : String(n));
+  return `<div class="graphKeys" role="group" aria-label="${t("Grafik")}">
+    <button id="metric-finance" aria-pressed="${finance}" class="${finance ? "selected" : ""}">${t("Keuangan")}</button>
+    <button id="metric-customers" aria-pressed="${!finance}" class="${!finance ? "selected" : ""}">${t("Pelanggan")}</button>
+  </div>
+  <div class="chartLegend" aria-live="polite">
+    <span>${t("Hari")} ${from + index + 1}</span>
+    ${series.map((line) => `<span style="--series:${line.color}"><i aria-hidden="true"></i>${line.label} <strong>${format(line.values[index])}</strong></span>`).join("")}
+  </div>
+  <div class="historyPlot">
+    <div class="chartAxis" aria-hidden="true">${ticks.map((n) => `<span>${format(n)}</span>`).join("")}</div>
+    <div class="chartSurface">
+      <canvas id="history-lines" width="680" height="330" aria-hidden="true"></canvas>
+    </div>
+    <div class="chartDays" style="--days:${count}">
+      ${Array.from({ length: count }, (_, i) => {
+        const number = from + i + 1;
+        const summary = series
+          .map((line) => line.label + " " + format(line.values[i]))
+          .join(", ");
+        return `<button id="plot-${number - 1}" aria-label="${t("Hari")} ${number}, ${summary}" aria-pressed="${i === index}" title="${summary}">${number}</button>`;
+      }).join("")}
+    </div>
+  </div>`;
+}
+function drawGraph(canvas: HTMLCanvasElement, day: number) {
+  const brush = canvas.getContext("2d");
+  if (!brush) return;
+  const { series, low, high, ticks, count, index } =
+    graphData(day);
+  const { width, height } = canvas;
+  const inset = 6;
+  const x = (i: number) => (width * (i + 0.5)) / count;
+  const y = (value: number) =>
+    inset + ((height - inset * 2) * (high - value)) / (high - low);
+  for (const tick of ticks) {
+    brush.strokeStyle = tick === 0 ? "#87bda2" : "#2b604d";
+    brush.lineWidth = tick === 0 ? 2 : 1;
+    brush.beginPath();
+    brush.moveTo(0, y(tick));
+    brush.lineTo(width, y(tick));
+    brush.stroke();
+  }
+  for (let i = 0; i < count; i++) {
+    brush.strokeStyle = i === index ? "#5f9f7d" : "#2b604d";
+    brush.lineWidth = i === index ? 2 : 1;
+    brush.beginPath();
+    brush.moveTo(x(i), inset);
+    brush.lineTo(x(i), height - inset);
+    brush.stroke();
+  }
+  for (const line of series) {
+    brush.strokeStyle = line.color;
+    brush.fillStyle = line.color;
+    brush.lineWidth = 4;
+    brush.lineJoin = "round";
+    brush.beginPath();
+    line.values.forEach((value, i) => {
+      if (i === 0) brush.moveTo(x(i), y(value));
+      else brush.lineTo(x(i), y(value));
+    });
+    brush.stroke();
+    line.values.forEach((value, i) => {
+      const size = i === index ? 12 : 8;
+      brush.fillRect(x(i) - size / 2, y(value) - size / 2, size, size);
+    });
+  }
+
 }
 function receipt() {
   const day = reportDay < 0 ? g.reports.length - 1 : reportDay;
@@ -661,6 +775,8 @@ function render() {
         ? trading()
         : `<section class="pad receipt"><div class="well pane">${receipt()}</div>${actions(button("next", g.day === campaignDays - 1 ? t("Lanjut bermain") : t("Hari berikutnya"), undefined, "primary"))}</section>`) +
     (warning ? "<mark>" + t(warning) + "</mark>" : "");
+  const chart = root.querySelector<HTMLCanvasElement>("#history-lines");
+  if (chart) drawGraph(chart, reportDay < 0 ? g.reports.length - 1 : reportDay);
   root.querySelector(".window")!.append(streetElement);
   cartCanvas.setAttribute("aria-label", t("Gerobak es teh dan peralatan"));
   root.querySelector(".cart-picture")?.append(cartCanvas);
@@ -800,9 +916,13 @@ document.addEventListener("click", (event) => {
       break;
     case "date":
       reportDay = Number(k);
-        break;
+      graphDay = -1;
+      break;
     case "metric":
       graphGroup = k;
+      break;
+    case "plot":
+      graphDay = Number(k);
       break;
     case "next":
       act(g, "next");
