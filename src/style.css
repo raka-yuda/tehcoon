@@ -1444,6 +1444,21 @@ dialog .week button {
   width: 100%;
   height: 100%;
 }
+.chartTooltip {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  max-width: 100%;
+  background: #002c1e;
+  border: 1px solid #8fc593;
+  box-shadow: 2px 2px #001b13;
+  padding: 5px 8px;
+  font-size: 19px;
+  line-height: 1.05;
+}
+.chartTooltip span {
+  display: block;
+}
 .chartDays {
   grid-column: 2;
   display: grid;

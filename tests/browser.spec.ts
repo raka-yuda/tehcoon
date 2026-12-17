@@ -873,6 +873,21 @@ test("charts show seven completed days and let players inspect both series", asy
     }
     await page.click("#open");
     await page.click("#finish");
+    if (i === 0) {
+      await page.click("#book-trend");
+      const chart = page.locator("#history-lines");
+      const { width, height } = (await chart.boundingBox())!;
+      const y = (value: number) =>
+        (height * (6 + (318 * (5000 - value)) / 20000)) / 330;
+      await chart.hover({ position: { x: width / 2, y: y(0) } });
+      await expect(page.locator(".chartTooltip")).toContainText("Omzet Rp0");
+      await chart.hover({ position: { x: width / 2, y: y(-10750) } });
+      await expect(page.locator(".chartTooltip")).toContainText(
+        "Laba Rp-10.750",
+      );
+      await page.locator("#plot-0").hover();
+      await expect(page.locator(".chartTooltip")).toBeHidden();
+    }
     if (i < 7) await page.click("#next");
   }
   await page.click("#book-trend");

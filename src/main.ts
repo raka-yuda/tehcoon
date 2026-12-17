@@ -674,6 +674,7 @@ function graph(day: number) {
     <div class="chartAxis" aria-hidden="true">${ticks.map((n) => `<span>${format(n)}</span>`).join("")}</div>
     <div class="chartSurface">
       <canvas id="history-lines" width="680" height="330" aria-hidden="true"></canvas>
+      <div class="chartTooltip" aria-hidden="true" hidden></div>
     </div>
     <div class="chartDays" style="--days:${count}">
       ${Array.from({ length: count }, (_, i) => {
@@ -689,7 +690,7 @@ function graph(day: number) {
 function drawGraph(canvas: HTMLCanvasElement, day: number) {
   const brush = canvas.getContext("2d");
   if (!brush) return;
-  const { series, low, high, ticks, count, index } =
+  const { series, low, high, ticks, count, index, from, finance } =
     graphData(day);
   const { width, height } = canvas;
   const inset = 6;
@@ -728,7 +729,72 @@ function drawGraph(canvas: HTMLCanvasElement, day: number) {
       brush.fillRect(x(i) - size / 2, y(value) - size / 2, size, size);
     });
   }
+  const tooltip =
+    canvas.parentElement!.querySelector<HTMLElement>(".chartTooltip")!;
+  const points = series.flatMap((line) =>
+    line.values.map((value, i) => ({
+      x: x(i) / width,
+      y: y(value) / height,
+      day: from + i + 1,
+      label: line.label,
+      color: line.color,
+      value: finance ? money(value) : String(value),
+    })),
+  );
 
+  function hideTooltip() {
+    tooltip.hidden = true;
+    canvas.style.cursor = "";
+  }
+  canvas.addEventListener("pointermove", (event) => {
+    if (event.pointerType === "touch") return;
+    const { left, top, width, height } = canvas.getBoundingClientRect();
+    const nearby = points
+      .map((point) => ({
+        point,
+        distance: Math.hypot(
+          left + point.x * width - event.clientX,
+          top + point.y * height - event.clientY,
+        ),
+      }))
+      .sort((a, b) => a.distance - b.distance);
+    const hit = nearby[0];
+    if (!hit || hit.distance > 12) {
+      hideTooltip();
+      return;
+    }
+    const anchor = hit.point;
+    const overlapping = points.filter(
+      (point) =>
+        point.day === anchor.day && Math.abs(point.y - anchor.y) * height <= 6,
+    );
+
+    const heading = document.createElement("b");
+    heading.textContent = t("Hari") + " " + anchor.day;
+    tooltip.replaceChildren(heading);
+    for (const point of overlapping) {
+      const label = document.createElement("span");
+      label.style.color = point.color;
+      label.textContent = point.label + " " + point.value;
+      tooltip.append(label);
+    }
+    tooltip.hidden = false;
+    const gap = 9;
+    const px = anchor.x * width;
+    const py = anchor.y * height;
+    tooltip.style.left =
+      Math.max(
+        0,
+        Math.min(px - tooltip.offsetWidth / 2, width - tooltip.offsetWidth),
+      ) + "px";
+    tooltip.style.top =
+      (py >= tooltip.offsetHeight + gap
+        ? py - tooltip.offsetHeight - gap
+        : py + gap) + "px";
+    canvas.style.cursor = "crosshair";
+  });
+  canvas.addEventListener("pointerleave", hideTooltip);
+  canvas.addEventListener("pointercancel", hideTooltip);
 }
 function receipt() {
   const day = reportDay < 0 ? g.reports.length - 1 : reportDay;
