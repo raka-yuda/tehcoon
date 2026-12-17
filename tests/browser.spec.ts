@@ -15,6 +15,7 @@ test("campaign and recovery", async ({ browser }) => {
   await page.waitForTimeout(900);
   await page.screenshot({ path: "evidence/plan.png" });
   await page.click("#shop");
+  await page.click("#supply-cups");
   await page.click("#less-cups");
   await expect(page.locator("#open")).toBeDisabled();
   await page.click("#more-cups");
@@ -785,4 +786,49 @@ test("Kabar Kota reports local events independently of the stall and keeps finan
   expect((await snapshot(page)).visitors).toEqual(opened.visitors);
   await page.click("#finish");
   expect((await snapshot(page)).reports[1].rent).toBe(15000);
+});
+
+test("mixed bundles survive reload and carry discounted stock into tomorrow", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.click("#shop");
+  await page.click("#supply-ice");
+  await page.click("#less-ice");
+  await page.click("#less-ice");
+  await page.click("#more-ice-medium");
+  await expect(page.locator("#supply-ice")).toContainText("0 → 60");
+  await page.click("#supply-cups");
+  await page.click("#more-cups-large");
+  await expect(page.locator(".orderSummary")).toContainText("Rp55.800");
+  await expect(page.locator(".orderSummary")).toContainText("Rp7.200");
+  await page.reload();
+  await page.click("#shop");
+  await expect(page.locator("#supply-cups")).toContainText("0 → 120");
+  await page.click("#open");
+  await page.click("#pause");
+  expect((await snapshot(page)).unitCosts).toMatchObject({
+    cups: 250,
+    ice: 180,
+  });
+  await page.reload();
+  await page.click("#resume");
+  await page.click("#finish");
+  const closed = await snapshot(page);
+  expect(closed.stock.ice).toBe(0);
+  expect(closed.reports[0].assets).toBe(closed.reports[0].equity);
+  expect(closed.reports[0].stockValue).toBe(
+    closed.stock.tea * 1000 +
+      closed.stock.sugar * 250 +
+      closed.stock.cups * 250,
+  );
+  await page.click("#next");
+  await page.click("#shop");
+  await page.click("#supply-cups");
+  await expect(page.locator("#less-cups-large")).toBeDisabled();
+  await page.click("#more-cups-medium");
+  await page.click("#open");
+  await page.click("#finish");
+  const second = (await snapshot(page)).reports[1];
+  expect(second.assets).toBe(second.equity);
 });

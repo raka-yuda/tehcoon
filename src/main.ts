@@ -37,6 +37,8 @@ import {
   limits,
   money as rupiah,
   startingCapital,
+  packCount,
+  adjustOrder,
   time,
   servings,
   type Game,
@@ -51,6 +53,9 @@ import {
   type Venue,
   type Upgrade,
   ingredients,
+  bundle,
+  sizes,
+  type Size,
   type Key,
 } from "./content";
 import { street, cartCanvas, reasons, previews, type View } from "./scene";
@@ -334,11 +339,46 @@ const tabs = {
   yesterday: ["Hasil", "ledger"],
 } as const;
 let tab: keyof typeof tabs = "recipe";
+let supply: Key = "tea";
 function shopping(q: ReturnType<typeof quote>) {
-  return `<h1>Belanja Bahan</h1><div class="controls">${ingredients.map(key =>
-    `<div class="control">${item(key)}<div>${names[key]}<small>Stok setelah belanja · ${q.stock[key]}</small></div>
-      <div class="stepper">${button("less-" + key, "Kurangi " + names[key], "−", "adjust", !g.plan.order[key])}<b>${g.plan.order[key]}</b>${button("more-" + key, "Tambah " + names[key], "+", "adjust")}</div></div>`).join("")}</div>
-      <div class="totals">${row("Total biaya", money(q.spend))}${row("Sisa uang", money(g.cash - q.spend))}</div>`;
+  const units = {
+    tea: t("porsi"),
+    sugar: t("takar"),
+    ice: t("takar"),
+    cups: t("buah"),
+  };
+  const tabs = ingredients
+    .map(
+      (key) =>
+        `<button id="supply-${key}" aria-pressed="${key === supply}">${item(key)}${t(names[key])}<small>${g.stock[key]} → ${q.stock[key]}</small></button>`,
+    )
+    .join("");
+  const rows = sizes
+    .map((size, index) => {
+      const pack = bundle(supply, size);
+      const count = packCount(g.plan, supply, size);
+      const suffix = supply + (size === "small" ? "" : "-" + size);
+      const label = t(names[supply]) + " " + t(pack.label);
+      return `<div class="packRow">
+    <div class="packArt" aria-hidden="true">${item(supply).repeat(index + 1)}</div>
+    <div>${t(pack.label)} · ${pack.quantity} ${units[supply]}
+    <small>${money(pack.price)} ${pack.discount ? "<strong>−" + pack.discount + "%</strong>" : ""}</small></div>
+    <div class="stepper">${button("less-" + suffix, t("Kurangi") + " " + label, "−", "adjust", count === 0)}<b>${count}</b>${button("more-" + suffix, t("Tambah") + " " + label, "+", "adjust", count >= 100000)}</div>
+    </div>`;
+    })
+    .join("");
+  return `<div class="supplies">
+    <h1>${t("Belanja Bahan")}<span>${t("Stok awal → akhir belanja")}</span></h1>
+    <div class="bookTabs">${tabs}</div>
+    <div class="packList">${rows}</div>
+    <div class="orderSummary">
+    ${row(t("Total bahan"), money(q.supplies))}
+    ${row(t("Hemat grosir"), money(q.savings))}
+    ${row(t("Kapasitas"), cups(q.max))}
+    ${row(t("Sisa uang"), money(g.cash - q.spend))}
+    </div>
+    <small>${supply === "ice" ? t("Sisa es dibuang saat tutup.") : t("Sisa bahan disimpan untuk besok.")} ${t("Pembatas")} · ${q.bottleneck.split(" + ").map(t).join(" + ")}</small>
+  </div>`;
 }
 function control(k: keyof typeof limits) {
   const n = g.plan[k];
@@ -676,7 +716,7 @@ document.addEventListener("click", (event) => {
   const id = (event.target as Element).closest("button")?.id;
   if (!id) return;
   if (!muted) unlock();
-  const [action, k] = id.split("-");
+  const [action, k, size = "small"] = id.split("-");
   if (action === "paper" || action === "edition") {
     if (action === "paper" && live() && !view.paused)
       dialog.addEventListener(
@@ -709,10 +749,13 @@ document.addEventListener("click", (event) => {
       } else g.plan.buy.push(key);
       break;
     }
+    case "supply":
+      supply = k as Key;
+      break;
     case "more":
     case "less": {
       const delta = action === "more" ? 1 : -1;
-      if (tab === "shop") g.plan.order[k as Key] += delta;
+      if (tab === "shop") adjustOrder(g.plan, k as Key, size as Size, delta);
       else {
         const key = k as keyof typeof limits;
         g.plan[key] += delta * (limits[key][2] ?? 1);
@@ -805,6 +848,7 @@ document.addEventListener("click", (event) => {
       );
       break;
     case "reset":
+      supply = "tea";
       g = fresh();
       view.game = g;
       resetReport();
