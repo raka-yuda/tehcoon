@@ -832,3 +832,30 @@ test("mixed bundles survive reload and carry discounted stock into tomorrow", as
   const second = (await snapshot(page)).reports[1];
   expect(second.assets).toBe(second.equity);
 });
+
+test("language follows the player across reloads and historical reports", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.click("#menu");
+  await page.click("#language");
+  await page.click("#resume");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await page.click("#shop");
+  await expect(page.locator(".supplies")).toContainText("Bulk savings");
+  await page.click("#paper");
+  await page.click("#edition-1");
+  await expect(page.locator(".gazette")).toContainText("Wedding festivities");
+  await page.click("#close");
+  await page.click("#open");
+  await page.click("#finish");
+  await page.click("#detail");
+  await expect(page.locator(".breakdown")).toContainText("Chose a rival");
+  const before = await snapshot(page);
+  await page.click("#menu");
+  await page.click("#language");
+  await page.click("#resume");
+  await expect(page.locator(".breakdown")).toContainText("Pilih lapak lain");
+  expect(await snapshot(page)).toEqual(before);
+});

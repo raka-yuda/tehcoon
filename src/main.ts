@@ -1,5 +1,6 @@
 import {
   language,
+  switchLanguage,
   t,
   advice,
   orderError,
@@ -677,7 +678,7 @@ function modal(html: string) {
 }
 function menu() {
   modal(
-    `<h1>Es Teh Tycoon</h1>${button("resume", t("Lanjutkan"), undefined, "green")}${button("menuSound", t("Suara"), muted ? t("Suara mati") : t("Suara aktif"))}${button("motion", t("Gerakan"), view.motion ? t("Gerakan penuh") : t("Gerakan minimal"))}${button("showDebug", "Debug", "Debug · D")}${button("export", t("Ekspor simpanan"))}${button("newBusiness", t("Usaha baru"))}`,
+    `<h1>Es Teh Tycoon</h1>${button("resume", t("Lanjutkan"), undefined, "green")}${button("language", language === "id" ? "English" : "Bahasa Indonesia")}${button("menuSound", t("Suara"), muted ? t("Suara mati") : t("Suara aktif"))}${button("motion", t("Gerakan"), view.motion ? t("Gerakan penuh") : t("Gerakan minimal"))}${button("showDebug", "Debug", "Debug · D")}${button("export", t("Ekspor simpanan"))}${button("newBusiness", t("Usaha baru"))}`,
   );
 }
 function logbook() {
@@ -818,6 +819,14 @@ document.addEventListener("click", (event) => {
     case "menu":
       menu();
       break;
+    case "language":
+      switchLanguage();
+      document.documentElement.lang = language;
+      debug.translate();
+      menu();
+      document.getElementById("language")?.focus();
+      render();
+      return;
     case "motion":
       view.motion = !view.motion;
       try {
