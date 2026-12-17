@@ -1261,3 +1261,153 @@ dialog .week button {
     grid-template-columns: 1fr;
   }
 }
+
+.daybook {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+}
+.bookDate,
+.bookTabs,
+.graphKeys,
+.bookTotals {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.bookDate {
+  justify-content: space-between;
+  padding-bottom: 10px;
+}
+.bookDate h1 {
+  margin: 0;
+  font-size: min(6.2cqw, 32px);
+}
+.bookDate button {
+  font-size: 32px;
+  min-height: 36px;
+  padding: 0 8px;
+}
+.bookTabs button,
+.graphKeys button {
+  flex: 1;
+  font-size: min(4.4cqw, 21px);
+  padding: 4px 0;
+}
+.bookTabs button {
+  flex-direction: column;
+  gap: 2px;
+  border-radius: 4px 4px 0 0;
+  color: #e3ffce;
+  background: #158342;
+  box-shadow:
+    inset 2px 2px #49bc66,
+    inset -2px 0 #005529;
+}
+.bookTabs button[aria-pressed="true"] {
+  background: #004d2a;
+  color: var(--light);
+  box-shadow: inset 0 3px #ffdf65;
+}
+.bookTabs .item {
+  width: 30px;
+}
+.bookPage {
+  background: linear-gradient(#004d2a, #046037);
+  padding: 10px 12px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  box-shadow: inset 0 -2px #42b368;
+}
+.bookPage h3 {
+  color: #ffdf65;
+  margin: 3px 0;
+  font-size: 22px;
+}
+.bookPage p {
+  color: #d2fbc0;
+  margin: 7px 0 0;
+  font-size: 19px;
+}
+.bookPage .line {
+  font-size: min(4.6cqw, 22px);
+  padding: 3px 0;
+}
+.bookTotals {
+  justify-content: space-between;
+  font-size: 19px;
+  margin-bottom: 6px;
+}
+.bookTotals strong {
+  display: block;
+  font-size: min(5.8cqw, 30px);
+}
+.conversion .line {
+  border: 0;
+}
+.flowLegend {
+  display: flex;
+  justify-content: space-between;
+  color: #d4f893;
+  font-size: 20px;
+}
+.flowLegend span:last-child {
+  color: #ffbc98;
+}
+.flowbar {
+  background: #da754a;
+  height: 9px;
+  margin: 4px 0;
+}
+.flowbar i {
+  display: block;
+  height: 100%;
+  background: #bde946;
+}
+.profits {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: min(4cqw, 21px);
+  flex: 1;
+  display: table;
+}
+.profits th,
+.profits td {
+  text-align: right;
+  font-weight: 400;
+  padding: 4px 0;
+  white-space: nowrap;
+}
+.profits th:first-child {
+  text-align: left;
+}
+.profits thead,
+.subtotal {
+  color: var(--light);
+  background: #ffffff0d;
+}
+.subtotal {
+  border-top: 1px solid #66af70;
+}
+.loss {
+  color: #ffbda4;
+}
+.historyPlot {
+  flex: 1;
+  display: grid;
+  grid-template-rows: repeat(7, 1fr);
+}
+.historyPlot progress {
+  flex: 1;
+}
+@container (max-width: 380px) {
+  .bookPage {
+    padding: 8px 4px;
+  }
+  .profits {
+    font-size: 4.1cqw;
+  }
+}

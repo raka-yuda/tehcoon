@@ -36,6 +36,7 @@ import {
   names,
   limits,
   money as rupiah,
+  startingCapital,
   time,
   servings,
   type Game,
@@ -61,7 +62,9 @@ const root = document.querySelector("main")!;
 const dialog = document.querySelector("dialog")!;
 let g = load();
 let muted = false,
+  reportDay = -1,
   reportPage = "daily",
+  graphGroup = "finance",
   speed = 1,
   elapsed = 0;
 const view: View = {
@@ -460,7 +463,9 @@ function trading() {
 }
 type DailyReport = Game["reports"][number];
 function resetReport() {
+  reportDay = -1;
   reportPage = "daily";
+  graphGroup = "finance";
 }
 const visitors = (r: DailyReport) =>
   Object.values(r.counts).reduce((sum, n) => sum + n, 0);
@@ -510,12 +515,99 @@ function overview(r: DailyReport) {
   </div>
   <p>${advice(r.advice)}</p>`;
 }
+function profitSheet(day: number) {
+  const history = g.reports.slice(0, day + 1);
+  const best = history.reduce((a, b) => (b.profit > a.profit ? b : a));
+  const columns = [history[day], history[day - 1], best];
+  function entry(
+    label: string,
+    value: (r: DailyReport) => number,
+    total = false,
+    percent = false,
+  ) {
+    return `<tr class="${total ? "subtotal" : ""}"><th>${label}</th>${columns
+      .map((r) => {
+        if (!r || (percent && !r.revenue)) return "<td>—</td>";
+        const n = value(r);
+        return `<td class="${n < 0 ? "loss" : ""}">${percent ? ((100 * n) / r.revenue).toFixed(1).replace(".", language === "en" ? "." : ",") + "%" : money(n)}</td>`;
+      })
+      .join("")}</tr>`;
+  }
+  const gross = (r: DailyReport) => r.revenue - r.soldCost - r.waste;
+  return `<table class="profits"><thead><tr><th>${t("Laba rugi")}</th><th>${t("Hari")} ${day + 1}</th><th>${day ? t("Hari") + " " + day : t("Kemarin")}</th><th>${t("Terbaik")} · ${history.indexOf(best) + 1}</th></tr></thead>
+    <tbody>${entry(t("Omzet"), (r) => r.revenue)}
+    ${entry(t("Biaya bahan"), (r) => r.soldCost)}
+    ${entry(t("Terbuang"), (r) => r.waste)}
+    ${entry(t("Laba kotor"), gross, true)}
+    ${entry(t("Margin kotor"), gross, false, true)}
+    ${entry(t("Sewa"), (r) => r.rent)}
+    ${entry(t("Upah"), (r) => r.wages)}
+    ${entry(t("Total beban"), (r) => r.rent + r.wages, true)}
+    ${entry(t("Laba usaha"), (r) => r.profit, true)}
+    ${entry(t("Margin usaha"), (r) => r.profit, false, true)}</tbody></table>`;
+}
+function balanceSheet(r: DailyReport) {
+  return `<h3>${t("Aset")}</h3>
+    ${row(t("Kas"), money(r.cash))}
+    ${row(t("Persediaan"), money(r.stockValue))}
+    ${row(t("Lapak dan alat"), money(r.assets - r.cash - r.stockValue))}
+    ${row(t("Total aset"), money(r.assets))}
+    <h3>${t("Ekuitas")}</h3>
+    ${row(t("Modal awal"), money(startingCapital))}
+    ${row(t("Akumulasi laba rugi"), money(r.equity - startingCapital))}
+    ${row(t("Total ekuitas"), money(r.equity))}
+    <p>${t("Pembelian alat")} · ${money(r.investment)}</p>`;
+}
+function graph(day: number) {
+  const from = Math.max(0, day - 6);
+  const key = graphGroup;
+  const metrics: Record<string, [string, (report: DailyReport) => number]> = {
+    finance: [t("Laba"), report => report.profit],
+    customers: [t("Pejalan"), visitors],
+  };
+  const values = g.reports.slice(from, day + 1).map(metrics[key][1]);
+  const low = Math.min(0, ...values);
+  const span = Math.max(0, ...values) - low || 1;
+  return `<div class="graphKeys">${Object.entries(metrics).map(([id,[label]]) =>
+    button("metric-" + id, label, label, key === id ? "selected" : "")).join("")}</div>
+    <div class="historyPlot">${values.map((value, i) => `
+      <div class="line"><span>${t("Hari")} ${from + i + 1}</span>
+      <progress max="${span}" value="${value - low}" aria-hidden="true"></progress>
+      <strong>${key === "finance" ? money(value) : value}</strong></div>`).join("")}</div>`;
+}
 function receipt() {
-  const day = g.reports.length - 1;
+  const day = reportDay < 0 ? g.reports.length - 1 : reportDay;
   const r = g.reports[day];
-  return `<h1>Hari ${day+1} · ${venues[r.venue].name}</h1>
-    ${reportPage==="detail" ? customerDetails(r) : overview(r)}
-    ${button("detail","Rincian",reportPage==="detail"?"Ringkasan":"Rincian","link")}`;
+  const pages = [
+    ["daily", t("Ringkas"), "cups"],
+    ["detail", t("Rincian"), "staff"],
+    ["trend", t("Grafik"), "calculator"],
+    ["profit", t("Laba rugi"), "coins"],
+    ["balance", t("Neraca"), "ledger"],
+  ] as const;
+  let body;
+  switch (reportPage) {
+    case "detail":
+      body = customerDetails(r);
+      break;
+    case "profit":
+      body = profitSheet(day);
+      break;
+    case "balance":
+      body = balanceSheet(r);
+      break;
+    case "trend":
+      body = graph(day);
+      break;
+    default:
+      body = overview(r);
+  }
+  return `<div class="daybook">
+    <div class="bookDate">${button("date-" + (day - 1), t("Hari sebelumnya"), "‹", "", day === 0)}
+    <h1>${t("Hari")} ${day + 1} · ${venues[r.venue].name}</h1>
+    ${button("date-" + (day + 1), t("Hari sesudahnya"), "›", "", day === g.reports.length - 1)}</div>
+    <div class="bookTabs">${pages.map(([id, label, picture]) => `<button id="${id === "detail" ? id : "book-" + id}" aria-pressed="${reportPage === id}">${item(picture)}${label}</button>`).join("")}</div>
+    <div class="bookPage">${body}</div></div>`;
 }
 function render() {
   const focus = document.activeElement?.id;
@@ -657,7 +749,16 @@ document.addEventListener("click", (event) => {
       if (!muted) sound([660, 523, 392]);
       break;
     case "detail":
-      reportPage = reportPage === "detail" ? "daily" : "detail";
+      reportPage = "detail";
+      break;
+    case "book":
+      reportPage = k;
+      break;
+    case "date":
+      reportDay = Number(k);
+        break;
+    case "metric":
+      graphGroup = k;
       break;
     case "next":
       act(g, "next");
