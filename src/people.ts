@@ -257,6 +257,7 @@ export type Pedestrian = {
   role: Role;
   variant: number;
   atCounter?: boolean;
+  regular?: boolean;
   msg?: string;
 };
 
@@ -765,6 +766,32 @@ function pose(
   }
 }
 
+// Keep the marker upright and draw it with the pedestrian's depth layer.
+function regularStar(c: Brush, x: number, y: number) {
+  const pixels = [
+    "....#....",
+    "...#o#...",
+    "...#o#...",
+    "###ooo###",
+    "#ooooooo#",
+    ".#ooooo#.",
+    "..#ooo#..",
+    "..#o#o#..",
+    "..##.##..",
+  ];
+  for (const [row, colors] of pixels.entries())
+    for (const [column, color] of [...colors].entries()) {
+      if (color !== ".")
+        rect(
+          c,
+          x + column * 2 - 9,
+          y + row * 2,
+          2,
+          2,
+          color === "#" ? "#442841" : "#fff096",
+        );
+    }
+}
 export function pedestrianPainter() {
   const cache = new Map<string, HTMLCanvasElement>();
   return (c: Brush, a: Pedestrian, rain: boolean) => {
@@ -823,6 +850,9 @@ export function pedestrianPainter() {
     }
     c.drawImage(sprite, -36, -100);
     c.restore();
-
+    if (a.regular) {
+      const clearance = cover === "open" ? (93 * l.height) / 62 : l.height + 5;
+      regularStar(c, Math.round(a.x), Math.round(a.y - clearance - 21));
+    }
   };
 }

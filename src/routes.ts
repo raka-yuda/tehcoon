@@ -262,6 +262,7 @@ export function neighborhoodBuyers(
     actors.push({
       ...pose,
       ...look,
+      regular: v.regular !== undefined,
       waiting,
       atCounter: inLine && age >= 0.5 && elapsed < 1.35,
       drink: v.result === "sold",

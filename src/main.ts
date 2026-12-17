@@ -217,7 +217,7 @@ function locationPanel() {
  <div class="venue well">
  <div class="window">${preview ? `<b class="preview">${t("Pratinjau")}</b>` : ""}</div>
  <h2>${venues[id].name} <span>${money(g.plan.price)} / ${language === "en" ? "cup" : "gelas"}</span></h2>
- <p class="local-info">${t("Sewa")} ${rentText(f.rent)} · ${history?.regulars?.length ?? 0} ${language === "en" && history?.regulars?.length === 1 ? "regular" : t("langganan")}</p>
+ <p class="local-info">${t("Sewa")} ${rentText(f.rent)} · ${history?.regulars?.length ? `<span class="regularKey" aria-hidden="true">★</span> ` : ""}${history?.regulars?.length ?? 0} ${language === "en" && history?.regulars?.length === 1 ? "regular" : t("langganan")}</p>
  ${forecastPanel(f)}
  <div class="meters">${[
    [t("Popularitas"), history?.popularity ?? 40],

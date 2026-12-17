@@ -280,6 +280,7 @@ function customers(g: Game, t: number, layout: Layout, motion: boolean) {
       left: fromCourt && age < 0,
       frame: motion ? Math.floor((age + 5) * 4) % 4 : 1,
       ...look,
+      regular: v.regular !== undefined,
       away: false,
       waiting,
       atCounter: inLine && age >= 0.5 && elapsed < 1.35,
@@ -295,7 +296,7 @@ function reactions(
   actors: Pedestrian[],
   layout: Layout,
   level: Level,
-
+  wet: boolean,
 ) {
   const right = layout.counter + stalls[level].pickup + 50;
   const left = layout.counter - [42, 75, 107][level - 1];
@@ -307,7 +308,7 @@ function reactions(
     const message = translate(actor.msg);
     const width = Math.ceil(c.measureText(message).width) + 20;
     let x = actor.x - Math.floor(width / 2);
-    let y = actor.y - 110;
+    let y = actor.y - (actor.regular ? (wet ? 155 : 133) : 110);
     // Keep the serving window visible as the customer steps away.
     if (y < counterY + 24 + (level - 1) * 18 && x + width > left) {
       if (actor.x < layout.counter + 35) {
@@ -606,7 +607,7 @@ export function street(view: View, panel: DebugPanel) {
           c.restore();
         }
         if (wet) rain(c, rainFrame);
-        reactions(c, actors, layout, level);
+        reactions(c, actors, layout, level, wet);
         if (debug.grid)
           drawGuide(
             c,

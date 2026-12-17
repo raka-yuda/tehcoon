@@ -1000,6 +1000,9 @@ button.edition {
     inset 1px 1px #ddff86,
     inset -1px -1px #78a226;
 }
+.regularKey {
+  color: #fff096;
+}
 .local-info {
   font-size: 19px;
   color: #c2eeb7;
