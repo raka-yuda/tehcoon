@@ -118,3 +118,6 @@ export function waves(venue: Venue, day: number) {
       return [45, 155];
   }
 }
+
+export const staffedQueueAdvice =
+  "antrean panjang. Pertimbangkan lokasi yang lebih sepi saat ada acara besar.";

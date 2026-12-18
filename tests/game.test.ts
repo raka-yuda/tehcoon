@@ -698,3 +698,21 @@ test("one bad shift costs at most two popularity points and quiet days have no p
   finish(quiet);
   expect(quiet.reports[0].change).toBe(0);
 });
+
+test("a staffed stall with queue losses suggests a quieter location", () => {
+  const g = fresh();
+  g.plan.helper = true;
+  g.plan.pots = 2;
+  act(g, "open");
+  g.visitors = Array.from({ length: 25 }, (_, id) => ({
+    id,
+    at: 10,
+    player: true,
+    rush: true,
+    roll: 0,
+    budget: 6000,
+  }));
+  finish(g);
+  expect(g.reports[0].counts.full).toBeGreaterThan(0);
+  expect(g.reports[0].advice).toContain("lokasi yang lebih sepi");
+});

@@ -2,6 +2,7 @@ import { forecast, conditions, weatherAt, type Forecast } from "./city";
 import { visitorLooks } from "./people";
 import {
   cost,
+  staffedQueueAdvice,
   venues,
   equipment,
   upgrades,
@@ -723,16 +724,14 @@ function close(g: Game) {
   const first = g.events.find(
     (e) => e.type === "left" && ["tea", "ice", "cups"].includes(e.reason),
   )?.tick;
+  const queueAdvice = g.plan.helper
+    ? staffedQueueAdvice
+    : "antrean panjang. Coba rekrut asisten.";
   const losses: [number, string][] = [
     [tea, "teh habis. Seduh lebih awal."],
     [ice, "es habis. Beli lebih banyak es."],
     [cups, "gelas habis. Tambah stok gelas."],
-    [
-      timeout + full,
-      g.plan.helper
-        ? "antrean panjang. Coba naikkan harga saat ramai."
-        : "antrean panjang. Coba rekrut asisten.",
-    ],
+    [timeout + full, queueAdvice],
     [price, "harga terlalu tinggi. Coba turun Rp500."],
   ];
   const [n, why] = losses.sort((a, b) => b[0] - a[0])[0];
@@ -749,7 +748,7 @@ function close(g: Game) {
       ),
   ).length;
   const advice =
-    duringBrew && n === timeout + full
+    duringBrew > 0 && why === queueAdvice && duringBrew * 2 >= n
       ? duringBrew + " orang pergi saat teh diseduh. Seduh lebih awal."
       : n
         ? n + " orang batal karena " + why

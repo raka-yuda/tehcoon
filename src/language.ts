@@ -1,3 +1,5 @@
+import { staffedQueueAdvice } from "./content";
+
 const english: Record<string, string> = {
   Senin: "Monday",
   Selasa: "Tuesday",
@@ -290,8 +292,8 @@ const english: Record<string, string> = {
   "teh habis. Seduh lebih awal.": "the tea ran out. Brew earlier.",
   "es habis. Beli lebih banyak es.": "the ice ran out. Buy more ice.",
   "gelas habis. Tambah stok gelas.": "you ran out of cups. Order more cups.",
-  "antrean panjang. Coba naikkan harga saat ramai.":
-    "the line was long. Try raising prices on busy days.",
+  [staffedQueueAdvice]:
+    "the line was long. Consider a quieter location on major event days.",
   "antrean panjang. Coba rekrut asisten.":
     "the line was long. Try hiring a cashier.",
   "harga terlalu tinggi. Coba turun Rp500.":
@@ -383,6 +385,10 @@ export function people(count: number) {
 
 // Save files contain the original Indonesian messages, including older reports.
 export function advice(text: string) {
+  text = text.replace(
+    "antrean panjang. Coba naikkan harga saat ramai.",
+    staffedQueueAdvice,
+  );
   if (language === "id") return text;
   const match = text.match(/^(\d+) (.+)$/);
   if (!match) return t(text);
