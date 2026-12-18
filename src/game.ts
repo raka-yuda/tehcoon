@@ -47,6 +47,7 @@ type Visitor = {
   roll: number;
   rush: boolean;
   start?: number;
+  serviceDue?: number;
   result?: Reason;
   score?: number;
   reaction?: string;
@@ -239,6 +240,11 @@ export const capacity = (g: Game) =>
 export const validStall = (g: Game) =>
   !equipped(g, "kiosk") || g.owned.includes("large");
 export const duration = (g: Game) => (equipped(g, "kettle") ? 7 : 12);
+export function serviceMinutes(g: Game, staffed = g.plan.helper) {
+  const level = stallLevel(g);
+  if (staffed) return level === 3 ? 1 : 2;
+  return 5 - level;
+}
 export const equipmentValue = (list: Upgrade[]) =>
   list.reduce((sum, id) => sum + equipment[id].price, 0);
 export function quote(g: Game) {
@@ -568,7 +574,8 @@ export function step(g: Game) {
   }
   if (g.serving !== null) {
     const v = g.visitors[g.serving];
-    if (t === v.start! + (g.plan.helper ? 2 : 4)) sale(g, v);
+    const due = v.serviceDue ?? v.start! + (g.plan.helper ? 2 : 4);
+    if (t >= due) sale(g, v);
   }
   if (d.ice === 1 && [60, 120, 180].includes(t)) {
     const lost = Math.min(
@@ -614,13 +621,20 @@ export function step(g: Game) {
   }
   if (g.serving === null && g.queue.length && servings(g) && !shortage(g)) {
     g.serving = g.queue.shift()!;
-    g.visitors[g.serving].start = t;
+    const visitor = g.visitors[g.serving];
+    visitor.start = t;
+    visitor.serviceDue = t + serviceMinutes(g);
     log(g, "serviceStarted", g.serving);
   }
   g.peak = Math.max(g.peak, g.queue.length);
+  // Keep enough tea on hand to serve the current line while the next pot steeps.
+  const brewThreshold =
+    equipped(g, "kiosk") && g.queue.length
+      ? Math.max(2, Math.ceil(duration(g) / serviceMinutes(g)))
+      : 2;
   if (
     g.auto &&
-    servings(g) <= 2 &&
+    servings(g) <= brewThreshold &&
     !blocked(g) &&
     (g.queue.length || g.visitors.some((v) => v.at > t))
   )

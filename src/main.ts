@@ -26,6 +26,7 @@ import {
   currentWeather,
   capacity as dispenserCapacity,
   stallLevel,
+  serviceMinutes,
   selectVenue,
   totalSold,
   localReport,
@@ -307,7 +308,7 @@ function upgradePanel() {
   const pending = g.plan.buy.includes(next);
   const target = equipment[next];
   const upgrade = g.owned.includes("kiosk")
-    ? `<small>${t("Ukuran terbesar · Semua lokasi")}</small>`
+    ? `<small>${t("Konter cepat dengan asisten")}</small>`
     : button(
         "buy-" + next,
         (pending ? t("Batal") + " " : t("Naik ke") + " ") + t(target.name),
@@ -316,7 +317,7 @@ function upgradePanel() {
       );
   return `<div class="cart-review"><div class="cart-picture"></div><div>
   <h1>${name} <span>Lv. ${level}/3</span></h1>
-  <small>${t("Muat")} ${cups(dispenserCapacity(g))}${pending ? " · " + t("Dibayar saat buka") : level < 3 ? " · Upgrade +10" : ""}</small>
+  <small>${t("Muat")} ${cups(dispenserCapacity(g))} · ${cups(60 / serviceMinutes(g))} / ${t("jam")}${pending ? " · " + t("Dibayar saat buka") : level < 3 ? " · Upgrade +10" : ""}</small>
   ${upgrade}</div></div>
  ${tools
    .map((id) => {
@@ -328,12 +329,18 @@ function upgradePanel() {
    })
    .join("")}${businessSummary()}`;
 }
+function minutesLabel(minutes: number) {
+  if (language === "en") return minutes + " min";
+  return minutes + " menit";
+}
 function staffPanel() {
+  const solo = serviceMinutes(g, false);
+  const staffed = serviceMinutes(g, true);
   return `<h1>${t("Staf Harian")}</h1>
  <div class="product">${item("staff")}<div>${t("Asisten kasir")}<small>${money(wage)} / ${t("hari")}</small></div>
  ${button("hire", t("Asisten kasir"), g.plan.helper ? t("Batal") : t("Rekrut"), g.plan.helper ? "selected" : "")}</div>
  <p>${t("Asisten membantu menyerahkan minuman dan menerima pembayaran. Kontrak berakhir saat tutup.")}</p>
- <div>${row(t("Pelayanan per gelas"), g.plan.helper ? t("2 menit") : t("4 menit"))}${row(t("Maksimum per jam"), g.plan.helper ? t("30 gelas") : t("15 gelas"))}${row(t("Upah hari ini"), money(g.plan.helper ? wage : 0))}</div>
+ <div>${row(t("Pelayanan per gelas"), minutesLabel(solo) + " → " + minutesLabel(staffed))}${row(t("Maksimum per jam"), cups(60 / serviceMinutes(g)))}${row(t("Upah hari ini"), money(g.plan.helper ? wage : 0))}</div>
  ${businessSummary()}`;
 }
 const tabs = {
@@ -498,7 +505,7 @@ function trading() {
     <div class="well performance"><h1>${t("Penjualan")} <span>${view.paused ? (language === "en" ? "Paused" : "Jeda") : speed + "×"}</span></h1>
     ${row(t("Terjual"), cups(sold))}${row(t("Pendapatan"), money(sold * g.plan.price))}
     ${row(t("Antrean"), people(g.queue.length))}${row(t("Pergi tanpa membeli"), people(lost))}</div>
-    <div class="well pane"><h2>${t("Lapak Hari Ini")} <span>${g.plan.helper ? t("Asisten · 2 menit") : t("Sendiri · 4 menit")}</span></h2>
+    <div class="well pane"><h2>${t("Lapak Hari Ini")} <span>${(g.plan.helper ? t("Asisten") : t("Sendiri")) + " · " + minutesLabel(serviceMinutes(g))}</span></h2>
     ${row(language === "en" ? "Price per cup" : "Harga jual", money(g.plan.price))}
     <div class="line">${t("Resep")} <span class="mix">${item("tea")}${g.plan.tea}${item("sugar")}${g.plan.sugar}${item("ice")}${g.plan.ice}</span></div>
     <div class="notice">${icon("Clock3")}${notice}</div>

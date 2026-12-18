@@ -716,3 +716,39 @@ test("a staffed stall with queue losses suggests a quieter location", () => {
   expect(g.reports[0].counts.full).toBeGreaterThan(0);
   expect(g.reports[0].advice).toContain("lokasi yang lebih sepi");
 });
+
+test("an upgraded staffed counter clears a rush faster and preserves an in-flight sale", () => {
+  const cart = fresh();
+  cart.plan.helper = true;
+  cart.plan.pots = 2;
+  act(cart, "open");
+  cart.visitors = Array.from({ length: 20 }, (_, id) => ({
+    id,
+    at: 10 + id,
+    player: true,
+    rush: true,
+    roll: 0,
+    budget: 6000,
+  }));
+  const kiosk = structuredClone(cart);
+  kiosk.owned = ["large", "kiosk"];
+  // Compare counter throughput with the same arrivals and stock.
+  while (cart.tick < 39) step(cart);
+  while (kiosk.tick < 39) step(kiosk);
+  expect(kiosk.events.filter((e) => e.type === "sold")).toHaveLength(20);
+  expect(cart.events.filter((e) => e.type === "sold").length).toBeLessThan(20);
+  expect(kiosk.visitors.filter((v) => v.result === "full")).toHaveLength(0);
+  expect(cart.visitors.some((v) => v.result === "full")).toBe(true);
+
+  const resumed = fresh();
+  resumed.plan.helper = true;
+  act(resumed, "open");
+  resumed.owned = ["large", "kiosk"];
+  resumed.visitors = [
+    { id: 0, at: 0, player: true, rush: true, roll: 0, budget: 6000, start: 0 },
+  ];
+  resumed.serving = 0;
+  resumed.tick = 2;
+  step(resumed);
+  expect(resumed.visitors[0].result).toBe("sold");
+});
