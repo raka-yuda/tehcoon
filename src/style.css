@@ -81,8 +81,7 @@ header {
   letter-spacing: -1px;
   gap: 5px;
 }
-em {
-  font-style: normal;
+.brand-accent {
   color: #ffe462;
 }
 .inventory {

@@ -1,4 +1,4 @@
-# Es Teh Tycoon
+# Tehcoon
 
 An Indonesian iced-tea management game with five venues, 14 days and optional endless play. Built with Vite, TypeScript, Phaser 3 and DOM controls. Requires Node 22.12+ and npm.
 

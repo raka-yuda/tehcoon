@@ -1,4 +1,4 @@
-# Es Teh Tycoon art guide
+# Tehcoon art guide
 
 Start each generation with the [construction sheet](docs/isometric-template.svg) or its [PNG version for image tools](docs/isometric-template.png). Use the [finished kiosk](evidence/kiosk-detail.png) for color and the [four-venue comparison](evidence/stall-angles.png) for scale. The room reference supplied with the project shows how the two floor directions continue through the furniture. The city references show how those directions continue across separate buildings, sidewalks and roads.
 
@@ -90,7 +90,7 @@ Use the [divider close-up](evidence/office-divider.png) to check the short edges
 
 Attach the construction sheet and an approved in-game example. Replace the bracketed fields before generation.
 
-> Original pixel art for Es Teh Tycoon, [asset and role], viewed from above with the front and right side visible. Use parallel projection. Long horizontal edges step two pixels right and one down. Short horizontal edges step two pixels right and one up. Posts are vertical. Match the supplied grid and [footprint, height and anchor]. Use a 62-pixel adult for scale. Warm afternoon light from upper left, shaded right face, dark outlines, crisp pixel clusters and readable silhouettes. Keep the palette of turquoise paint, orange and cream canvas, amber tea and warm wood. Keep [clear areas] unobstructed. Omit interface, grid, measurement labels, watermarks and unrelated characters.
+> Original pixel art for Tehcoon, [asset and role], viewed from above with the front and right side visible. Use parallel projection. Long horizontal edges step two pixels right and one down. Short horizontal edges step two pixels right and one up. Posts are vertical. Match the supplied grid and [footprint, height and anchor]. Use a 62-pixel adult for scale. Warm afternoon light from upper left, shaded right face, dark outlines, crisp pixel clusters and readable silhouettes. Keep the palette of turquoise paint, orange and cream canvas, amber tea and warm wood. Keep [clear areas] unobstructed. Omit interface, grid, measurement labels, watermarks and unrelated characters.
 
 - **New venue** — Use a clean 5:4 background. Draw the main pavement and at least one perpendicular path first. Leave an empty stall bay sized for the largest upgrade, its shadow, staff and through traffic. Trace every path to a destination. Check doors, gates, planters and the sightline from each bench.
 - **Stall or prop** — Use transparent surroundings, open windows and no baked ground shadow. Keep upgrades on separate layers. Preserve the cart's pair of spoked wheels on the same long face. Keep the kiosk on a continuous plinth. For structures use projected faces and add generated details as separate elements.

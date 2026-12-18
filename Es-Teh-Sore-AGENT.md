@@ -1,4 +1,4 @@
-# Es Teh Tycoon | Implementation brief for the coding agent
+# Tehcoon | Implementation brief for the coding agent
 
 Build a single-player Indonesian iced-tea cart management game. Start coding with milestone 0 and deliver milestones 1–4 as the first playable build. Work through the gates in order. Preserve the existing project, keep a runnable build after each milestone, and record commands, results and remaining issues. The later milestones define the full release.
 
@@ -14,9 +14,9 @@ The supplied management screenshots show financial reports, location costs, equi
 
 Before generating or changing art, follow the [art guide](ART_GUIDE.md) and check both directions in the [isometric template](docs/isometric-template.svg).
 
-Keep **Es Teh Tycoon** visibly pixelated throughout play, from the street and animated characters to the supply icons, buttons and closing receipt.
+Keep **Tehcoon** visibly pixelated throughout play, from the street and animated characters to the supply icons, buttons and closing receipt.
 
-- **Scale and readability.** Study the [Lemonade Tycoon street and controls](<images/Screenshot 2026-12-15 at 10.01.21.png>) for how small sprites, distinct silhouettes and compact controls make a busy scene easy to read. Give Es Teh Tycoon its own artwork and interface.
+- **Scale and readability.** Study the [Lemonade Tycoon street and controls](<images/Screenshot 2026-12-15 at 10.01.21.png>) for how small sprites, distinct silhouettes and compact controls make a busy scene easy to read. Give Tehcoon its own artwork and interface.
 - **Street and motion.** Follow the [futsal scene](<images/Es teh laris di lapangan futsal-1.png>) for the elevated three-quarter view, warm pavement, deep shadows and bright cart colors. Use the [handoff GIF](images/Es-Teh-Sore-v3.gif) for poses and timing. Animate in discrete frames so the cup, hands and direction of travel stay clear.
 - **Interface.** Follow the [planning mockup](<images/Persiapan Lapak Es Teh Sore-2.png>) for cream paper, dark outlines, teal controls and illustrated ingredients. Use stepped corners and crisp highlights. Keep Indonesian labels and rupiah figures readable at both target sizes.
 - **Rendering check.** Draw sprites and scenery on a consistent pixel grid. Enable Phaser pixelArt and roundPixels, use nearest-neighbor scaling and prefer whole-number zoom. At 1280×720 and 1024×768, check moving feet and cart edges for blur or shimmer. Confirm the last serving, price and customer reactions are easy to spot during the rush.

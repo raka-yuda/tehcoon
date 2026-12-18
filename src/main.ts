@@ -118,7 +118,7 @@ function header() {
   const stock = g.phase === "plan" ? quote(g).stock : g.stock;
   const count = g.phase === "plan" ? g.plan.pots * 10 : servings(g);
   return `<header>
-    <div class="brand">${item("cart")}Es Teh <em>Tycoon</em></div>
+    <div class="brand">${item("cart")}<span>Teh<span class="brand-accent">coon</span></span></div>
     <div class="inventory" aria-label="${g.phase === "plan" ? t("Stok setelah belanja") : t("Stok")}">
       ${ingredients.map((k) => `<span title="${t(names[k])}">${item(k)}${stock[k]}</span>`).join("")}
       <span title="${t("Teh siap")}">${item("pots")}${count}</span>
@@ -873,7 +873,7 @@ function modal(html: string) {
 }
 function menu() {
   modal(
-    `<h1>Es Teh Tycoon</h1>${button("resume", t("Lanjutkan"), undefined, "green")}${button("language", language === "id" ? "English" : "Bahasa Indonesia")}${button("menuSound", t("Suara"), muted ? t("Suara mati") : t("Suara aktif"))}${button("motion", t("Gerakan"), view.motion ? t("Gerakan penuh") : t("Gerakan minimal"))}${button("showDebug", "Debug", "Debug · D")}${button("export", t("Ekspor simpanan"))}${button("newBusiness", t("Usaha baru"))}`,
+    `<h1>Tehcoon</h1>${button("resume", t("Lanjutkan"), undefined, "green")}${button("language", language === "id" ? "English" : "Bahasa Indonesia")}${button("menuSound", t("Suara"), muted ? t("Suara mati") : t("Suara aktif"))}${button("motion", t("Gerakan"), view.motion ? t("Gerakan penuh") : t("Gerakan minimal"))}${button("showDebug", "Debug", "Debug · D")}${button("export", t("Ekspor simpanan"))}${button("newBusiness", t("Usaha baru"))}`,
   );
 }
 function logbook() {
@@ -1044,7 +1044,7 @@ document.addEventListener("click", (event) => {
     case "export": {
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([JSON.stringify(g)]));
-      a.download = "es-teh.json";
+      a.download = "tehcoon.json";
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 500);
       break;
