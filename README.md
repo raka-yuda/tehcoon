@@ -9,6 +9,12 @@ npm run dev
 
 Open the local URL printed by Vite. Start with **Resep**, **Harga** and **Belanja**. The top bar previews the quantities after shopping. **Biaya** estimates cash recovery and operating break-even. **Buka Lapak** locks the plan. Watch the schedule and use **Seduh 10** before the whistle or leave auto-brewing on. **Selesai** simulates the remaining shift. Check **Rincian** on the receipt for missed sales. Use **Menu** for audio, reduced motion, save export or restart. Controls support Tab and Enter. The browser keeps one local campaign and one backup per origin. Reload a shift and select **Lanjutkan** to resume.
 
+## AdSense on Vercel
+
+1. In your Vercel project, open **Settings → Environment Variables** and add `ADSENSE_PUBLISHER_ID` to **Production**. Copy the full `ca-pub-` value from AdSense. The publisher ID is public and appears in the built HTML.
+2. Deploy a new production build. Vite writes the `google-adsense-account` meta tag into the page head at build time. Deployments without the variable omit the tag.
+3. In AdSense, open **Sites**, select your production domain, then choose **Meta tag** and click **Verify**. [Google AdSense site verification](https://support.google.com/adsense/answer/7584263?hl=en)
+
 ## Business progression
 
 **Sewa** previews any venue. Pick an unlocked location before opening. Your choice carries over to the next morning and can be changed before paying. The price shown in Sewa is the rent you'll pay at opening.
